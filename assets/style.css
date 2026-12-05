@@ -80,3 +80,213 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* ============================================================
+   THE GARDEN EDITION — alternate visual theme
+   Palette: eucalyptus, olive, warm ivory, soft terracotta.
+   All event content and interactions remain in the same files.
+   ============================================================ */
+:root{
+  --maroon:#354c3d;
+  --maroon-2:#4d6651;
+  --maroon-3:#71866b;
+  --gold:#b77b5b;
+  --gold-light:#e7c5a8;
+  --ivory:#faf8f1;
+  --cream:#f0eee3;
+  --ink:#28372e;
+  --muted:#777c6d;
+  --line:rgba(75,94,69,.2);
+  --white:#fffef9;
+  --shadow:0 22px 65px rgba(43,62,46,.11);
+}
+html{scroll-behavior:smooth}
+body{background:var(--ivory);color:var(--ink);font-size:15.5px}
+.top-progress span{background:var(--gold)}
+.topline{
+  background:#354c3d;color:#f5ecdc;letter-spacing:2.5px;
+}
+.topline span{color:#d8ad8e}
+.header{
+  background:rgba(250,248,241,.94);
+  border-bottom:1px solid rgba(75,94,69,.10);
+}
+.header.is-scrolled{background:rgba(250,248,241,.97);box-shadow:0 8px 28px rgba(43,62,46,.08)}
+.monogram{color:#354c3d}
+.monogram span{color:#b77b5b}
+.navigation a{color:#566451}
+.navigation a:hover{color:#b77b5b}
+.navigation .nav-rsvp{border-color:#b77b5b;color:#354c3d}
+.navigation .nav-rsvp:hover{background:#354c3d;color:#f7eadb}
+.share-button{color:#354c3d}
+.menu-button{color:#354c3d;border-color:rgba(75,94,69,.25)}
+.hero{
+  min-height:760px;
+  color:#f7f0e4;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(215,191,157,.16),transparent 28%),
+    radial-gradient(ellipse at 88% 82%,rgba(188,128,95,.17),transparent 31%),
+    linear-gradient(135deg,#263e32 0%,#405b46 52%,#304638 100%);
+}
+.hero:before{
+  inset:20px;border:1px solid rgba(238,221,191,.42);
+  border-radius:4px;
+}
+.hero:after{
+  inset:29px;border:1px solid rgba(238,221,191,.17);
+  border-radius:4px;
+}
+.hero-mandala{
+  font-size:min(83vw,790px);
+  color:rgba(226,208,174,.055);
+  transform:translate(-50%,-50%) rotate(0deg);
+}
+.telugu-mark{color:#e8c7a8}
+.small-rule{color:#e9d7bf}
+.small-rule span{background:#c68c6d}
+.hero-pretitle{color:#e9ddc9}
+.hero h1{color:#fff9ed}
+.hero h1 em{color:#d5a17e}
+.hero-flourish{color:#d5a17e}
+.hero-flourish span{background:linear-gradient(90deg,transparent,#c68c6d,transparent)}
+.hero-invite{color:#f2e8d8}
+.hero-date{
+  border-top:1px solid rgba(233,215,191,.35);
+  border-bottom:1px solid rgba(233,215,191,.35);
+}
+.hero-date>span{color:#e5b997}
+.hero-date b{color:#f7e8d4}
+.hero-date small{color:#d8cbb6}
+.hero-time{color:#e5c5a8;letter-spacing:2.4px}
+.gold-button{
+  color:#354c3d;
+  background:linear-gradient(135deg,#e8d4b6,#c99475);
+  border:1px solid rgba(255,245,226,.45);
+  box-shadow:0 9px 24px rgba(18,36,26,.2);
+  transition:transform .25s ease,box-shadow .25s ease,filter .25s ease;
+}
+.gold-button:hover{transform:translateY(-3px);box-shadow:0 15px 30px rgba(18,36,26,.25);filter:saturate(1.08)}
+.hero-bottom{color:#e7d8c2}
+.hero-bottom i{color:#d6a17d}
+.section-pad{padding-top:112px;padding-bottom:112px}
+.eyebrow{color:#a66f54;letter-spacing:2.5px}
+h2 em{color:#a66f54}
+.welcome{background:linear-gradient(180deg,#faf8f1,#f3f0e6)}
+.welcome .ornament,.ornament{color:#b77b5b}
+.welcome-copy{color:#687365}
+.couple-names>div:not(.couple-symbol){
+  background:rgba(255,254,249,.72);
+  border:1px solid rgba(75,94,69,.13);
+  border-radius:4px;padding:26px 22px;
+  box-shadow:0 12px 30px rgba(43,62,46,.045);
+}
+.couple-names small{color:#a66f54}
+.couple-names h3{color:#354c3d}
+.couple-names p{color:#7c806f}
+.couple-symbol{color:#b77b5b}
+.countdown-band{
+  background:
+    radial-gradient(circle at 8% 50%,rgba(229,210,177,.11),transparent 25%),
+    linear-gradient(120deg,#344d3d,#4a634b 55%,#344d3d);
+  color:#f7f0e4;
+}
+.countdown-band .eyebrow{color:#e0b997}
+.countdown-content h2{color:#fff7e9}
+.countdown>div strong{color:#fff7e9}
+.countdown>div span{color:#e5c8ad}
+.countdown>i{color:#d5a17e}
+.countdown-caption{color:#e6ddce}
+.events{background:#faf8f1}
+.event-card{
+  background:#fffef9;border:1px solid rgba(75,94,69,.16);
+  border-radius:5px;box-shadow:0 12px 32px rgba(43,62,46,.055);
+  transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease;
+}
+.event-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px rgba(43,62,46,.11);border-color:rgba(183,123,91,.55)}
+.event-date{background:#edf0e6;color:#354c3d;border-radius:3px}
+.event-date small{color:#a66f54}
+.event-date strong{color:#354c3d}
+.event-date span{color:#71806c}
+.event-label{color:#a66f54}
+.event-detail h3{color:#354c3d}
+.event-detail p{color:#777c6d}
+.event-facts{color:#6f796b}
+.event-facts b{color:#435743}
+.event-links a,.calendar-link{color:#a66f54}
+.event-links a:hover,.calendar-link:hover{color:#354c3d}
+.muhurtham-pill{background:#edf0e6;color:#53684e;border:1px solid rgba(75,94,69,.15)}
+.midnight-note{background:#f0eee3;border-color:rgba(75,94,69,.17);color:#697565}
+.families{background:#f0eee3}
+.family-columns article{
+  background:rgba(255,254,249,.78);
+  border:1px solid rgba(75,94,69,.14);
+  border-radius:5px;box-shadow:0 12px 30px rgba(43,62,46,.04);
+}
+.family-icon,.family-amp{color:#b77b5b}
+.family-columns small{color:#a66f54}
+.family-columns h3{color:#354c3d}
+.family-columns p{color:#777c6d}
+.gallery-section{background:#faf8f1}
+.upload-control{background:#354c3d;color:#fff8ed;border:1px solid #354c3d;border-radius:2px}
+.upload-control:hover{background:#b77b5b;border-color:#b77b5b}
+.gallery-photo{border:3px solid #fffef9;box-shadow:0 10px 28px rgba(43,62,46,.12)}
+.gallery-placeholder{background:#f0eee3;border:1px dashed rgba(75,94,69,.28);color:#7b806f}
+.gallery-placeholder span{color:#b77b5b}
+.rsvp-section{
+  background:linear-gradient(135deg,#354c3d,#4b634d);
+}
+.rsvp-panel{
+  background:#faf8f1;border:1px solid rgba(232,212,182,.45);
+  box-shadow:0 24px 70px rgba(20,40,28,.22);
+}
+.rsvp-copy .eyebrow{color:#a66f54}
+.rsvp-copy h2{color:#354c3d}
+.rsvp-copy p{color:#777c6d}
+.contact-box{border-top:1px solid rgba(75,94,69,.17)}
+.contact-box small{color:#a66f54}
+.contact-box a{color:#354c3d}
+.rsvp-form label{color:#4d5e4a}
+.rsvp-form input,.rsvp-form select,.rsvp-form textarea{
+  background:#fffef9;border:1px solid rgba(75,94,69,.22);color:#354c3d;border-radius:2px;
+}
+.rsvp-form input:focus,.rsvp-form select:focus,.rsvp-form textarea:focus{
+  outline:none;border-color:#b77b5b;box-shadow:0 0 0 3px rgba(183,123,91,.12);
+}
+.form-disclaimer{color:#858778}
+.closing-section{
+  background:#f0eee3;color:#354c3d;
+  border-top:1px solid rgba(75,94,69,.13);
+}
+.closing-symbol,.closing-section .ornament{color:#b77b5b}
+.closing-section h2{color:#354c3d}
+.closing-section h2 em{color:#b77b5b}
+.closing-date{color:#a66f54}
+.closing-thanks{color:#777c6d}
+footer{background:#263e32;color:#e9dfcc}
+footer b{color:#fff6e7}
+footer b i{color:#d5a17e}
+.back-top{background:#354c3d;color:#fff7e9;border:1px solid rgba(255,255,255,.18)}
+.back-top:hover{background:#b77b5b}
+.toast{background:#354c3d;color:#fff7e9}
+.lightbox{background:rgba(27,44,34,.94)}
+/* Botanical edge details and refined interaction */
+.hero-inner{max-width:820px}
+.hero-inner:before,.hero-inner:after{
+  content:"❧";position:absolute;top:10%;font-family:Georgia,serif;
+  color:rgba(231,197,168,.32);font-size:clamp(40px,7vw,76px);
+  pointer-events:none;
+}
+.hero-inner:before{left:-4vw;transform:rotate(-35deg)}
+.hero-inner:after{right:-4vw;transform:scaleX(-1) rotate(-35deg)}
+.event-card:focus-within{outline:2px solid rgba(183,123,91,.5);outline-offset:3px}
+::selection{background:#d9c4a9;color:#263e32}
+@media(max-width:760px){
+  .hero{min-height:690px}
+  .hero-inner:before{left:-2vw;top:5%}
+  .hero-inner:after{right:-2vw;top:5%}
+  .section-pad{padding-top:78px;padding-bottom:78px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
