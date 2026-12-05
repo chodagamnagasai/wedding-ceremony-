@@ -12,7 +12,48 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => el.classList.remove("show"), 2800);
   };
+const photoGallery = document.getElementById("photoGallery");
 
+// Add your photo filenames here
+const photos = [
+    "TRK_2627.JPG",
+    "TRK_2743.JPG",
+    "TRK_2625.JPG",
+    "TRK_2632.JPG",
+    "TRK_2620.JPG",
+    "TRK_2774.JPG",
+    "TRK_2616.JPG",
+    "TRK_2519.JPG",
+    "TRK_2609.JPG",
+    "TRK_2773.JPG",
+    "TRK_2626.JPG",
+    "TRK_2638.JPG",
+    "TRK_2608.JPG",
+    "TRK_2612.JPG",
+    "TRK_2749.JPG",
+    "TRK_2619.JPG",
+    "TRK_2630.JPG",
+    "TRK_2528.JPG",
+    "TRK_2736.JPG",
+    "TRK_2623.JPG",
+    "TRK_2613.JPG",
+    "TRK_2728.JPG",
+    "TRK_2615.JPG",
+    "TRK_2735.JPG",
+    "TRK_2639.JPG",
+    "TRK_2621.JPG",
+    "TRK_2633.JPG"
+];
+
+photos.forEach((photo, index) => {
+    const img = document.createElement("img");
+
+    img.src = `assets/wedding-photos/${photo}`;
+    img.alt = `Wedding memory ${index + 1}`;
+    img.loading = "lazy";
+
+    photoGallery.appendChild(img);
+});
   // Fill the invitation from the single editable configuration file.
   const textMap = {
     "groom-short": cfg.couple.groomShort,
