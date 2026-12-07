@@ -308,3 +308,76 @@ footer b i{color:#d5a17e}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+
+/* Split-couple landing hero: bride and groom frame the original invitation details */
+.hero{
+  min-height: min(900px, 100svh);
+  min-height: max(760px, min(900px, 100svh));
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 43%,rgba(65,83,62,.96) 0%,rgba(53,76,61,.94) 36%,rgba(42,62,49,.98) 72%),
+    #344d3d;
+}
+.hero:before,.hero:after{z-index:1}
+.hero-portrait{
+  position:absolute;top:0;bottom:0;width:32%;
+  overflow:hidden;z-index:0;pointer-events:none;
+}
+.hero-portrait img{
+  width:100%;height:100%;display:block;object-fit:cover;
+  filter:saturate(.91) contrast(.97);
+}
+.hero-portrait-bride{left:0}
+.hero-portrait-bride img{object-position:56% center}
+.hero-portrait-groom{right:0}
+.hero-portrait-groom img{object-position:45% center}
+.hero-portrait-bride:after,.hero-portrait-groom:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+}
+.hero-portrait-bride:after{
+  background:linear-gradient(90deg,rgba(35,55,42,.08) 0%,rgba(44,66,51,.10) 55%,#344d3d 100%),
+             linear-gradient(0deg,rgba(35,55,42,.42),transparent 34%,rgba(35,55,42,.10));
+}
+.hero-portrait-groom:after{
+  background:linear-gradient(270deg,rgba(35,55,42,.08) 0%,rgba(44,66,51,.10) 55%,#344d3d 100%),
+             linear-gradient(0deg,rgba(35,55,42,.42),transparent 34%,rgba(35,55,42,.10));
+}
+.hero-inner{
+  width:min(620px,48%);
+  max-width:620px;
+  padding:72px 24px 88px;
+  z-index:3;
+  text-shadow:0 2px 18px rgba(20,34,24,.22);
+}
+.hero-inner:before,.hero-inner:after{display:none}
+.hero h1{font-size:clamp(54px,6.2vw,88px)}
+.hero-bottom{z-index:4}
+@media(max-width:900px){
+  .hero{min-height:760px}
+  .hero-portrait{width:35%;opacity:.78}
+  .hero-inner{width:min(560px,60%);padding-left:14px;padding-right:14px}
+  .hero h1{font-size:clamp(48px,7vw,72px)}
+}
+@media(max-width:600px){
+  .hero{min-height:780px;align-items:center}
+  .hero-portrait{width:50%;height:42%;top:auto;bottom:0;opacity:.62}
+  .hero-portrait-bride{left:0}
+  .hero-portrait-groom{right:0}
+  .hero-portrait-bride:after{
+    background:linear-gradient(180deg,#344d3d 0%,rgba(52,77,61,.08) 48%,rgba(35,55,42,.38) 100%),
+               linear-gradient(90deg,rgba(35,55,42,.04),rgba(52,77,61,.28));
+  }
+  .hero-portrait-groom:after{
+    background:linear-gradient(180deg,#344d3d 0%,rgba(52,77,61,.08) 48%,rgba(35,55,42,.38) 100%),
+               linear-gradient(270deg,rgba(35,55,42,.04),rgba(52,77,61,.28));
+  }
+  .hero-inner{width:94%;max-width:480px;padding:62px 8px 275px}
+  .telugu-mark{margin-bottom:17px;font-size:16px}
+  .hero-pretitle{font-size:18px;margin-top:17px}
+  .hero h1{font-size:clamp(48px,13vw,66px);margin-top:18px}
+  .hero-invite{font-size:19px;margin:14px 0 18px}
+  .hero-date>span{font-size:54px}
+  .hero-time{font-size:8px;letter-spacing:1.2px}
+  .hero-bottom{bottom:20px;font-size:7px;gap:8px;letter-spacing:1px}
+}
