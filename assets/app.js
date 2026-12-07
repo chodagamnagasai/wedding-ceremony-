@@ -36,23 +36,58 @@
   $("hero-month").textContent = monthName;
   $("hero-weekday").textContent = `${weddingDate.getFullYear()} · ${weekdayName}`;
   $("closing-date").textContent = `${weddingDate.toLocaleDateString("en-IN", { day: "2-digit", timeZone: "Asia/Kolkata" })} · ${weddingDate.toLocaleDateString("en-IN", { month: "2-digit", timeZone: "Asia/Kolkata" })} · ${weddingDate.getFullYear()}`;
-  $("contact-link").textContent = cfg.contact.display;
-  $("contact-link").href = `tel:${cfg.contact.whatsapp}`;
+ const contactLink = $("contact-link");
 
+if (contactLink && cfg.contact) {
+    contactLink.textContent = cfg.contact.display;
+    contactLink.href = `tel:${cfg.contact.whatsapp}`;
+}
   // Countdown to the actual wedding muhurtham: 19 December, 4:00 AM IST.
-  const weddingTarget = new Date(`${cfg.dates.wedding.date}T${cfg.dates.wedding.time}:00${IST_OFFSET}`);
-  function updateCountdown() {
-    let diff = weddingTarget.getTime() - Date.now();
-    if (diff <= 0) {
-      ["days", "hours", "minutes", "seconds"].forEach((id) => { $(id).textContent = "00"; });
-      $("countdown-caption").textContent = "Today, we celebrate a beautiful beginning. Thank you for being part of it.";
-      return;
+const countdownTarget = new Date("2026-12-19T04:00:00+05:30").getTime();
+
+function updateCountdown() {
+    const now = Date.now();
+    const difference = countdownTarget - now;
+
+    const daysEl = $("days");
+    const hoursEl = $("hours");
+    const minutesEl = $("minutes");
+    const secondsEl = $("seconds");
+    const captionEl = $("countdown-caption");
+
+    if (!daysEl || !hoursEl || !minutesEl || !secondsEl) {
+        console.error("Countdown HTML elements are missing.");
+        return;
     }
-    const values = [Math.floor(diff / 86400000), Math.floor(diff % 86400000 / 3600000), Math.floor(diff % 3600000 / 60000), Math.floor(diff % 60000 / 1000)];
-    ["days", "hours", "minutes", "seconds"].forEach((id, i) => { $(id).textContent = String(values[i]).padStart(2, "0"); });
-  }
-  updateCountdown();
-  setInterval(updateCountdown, 1000);
+
+    if (difference <= 0) {
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minutesEl.textContent = "00";
+        secondsEl.textContent = "00";
+
+        if (captionEl) {
+            captionEl.textContent = "Today, we celebrate a beautiful beginning!";
+        }
+        return;
+    }
+
+    daysEl.textContent = Math.floor(difference / 86400000);
+    hoursEl.textContent = String(
+        Math.floor((difference % 86400000) / 3600000)
+    ).padStart(2, "0");
+
+    minutesEl.textContent = String(
+        Math.floor((difference % 3600000) / 60000)
+    ).padStart(2, "0");
+
+    secondsEl.textContent = String(
+        Math.floor((difference % 60000) / 1000)
+    ).padStart(2, "0");
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
 
   // Mobile navigation.
   const menuButton = $("menu-button"), navigation = $("navigation");
@@ -124,6 +159,7 @@
   document.querySelectorAll("[data-calendar]").forEach((button) => button.addEventListener("click", () => downloadCalendar(button.dataset.calendar)));
 
   // Wedding photo gallery
+// Wedding photo gallery
 const galleryPhotos = [
     "TRK_2627.JPG",
     "TRK_2743.JPG",
@@ -154,7 +190,7 @@ const galleryPhotos = [
     "TRK_2633.JPG"
 ];
 
-const gallery = document.getElementById("photoGallery");
+const gallery = $("photoGallery");
 
 if (gallery) {
     gallery.innerHTML = "";
@@ -163,11 +199,12 @@ if (gallery) {
         const image = document.createElement("img");
 
         image.src = `assets/wedding-photos/${filename}`;
-        image.alt = `Wedding memory ${index + 1}`;
+        image.alt = `Ranga Sai and Aruna wedding memory ${index + 1}`;
         image.loading = "lazy";
 
         image.onerror = () => {
-            console.error("Could not load image:", image.src);
+            console.error("Gallery image not found:", image.src);
+            image.remove();
         };
 
         gallery.appendChild(image);
