@@ -123,4 +123,54 @@
   }
   document.querySelectorAll("[data-calendar]").forEach((button) => button.addEventListener("click", () => downloadCalendar(button.dataset.calendar)));
 
+  // Wedding photo gallery
+const galleryPhotos = [
+    "TRK_2627.JPG",
+    "TRK_2743.JPG",
+    "TRK_2625.JPG",
+    "TRK_2632.JPG",
+    "TRK_2620.JPG",
+    "TRK_2774.JPG",
+    "TRK_2616.JPG",
+    "TRK_2519.JPG",
+    "TRK_2609.JPG",
+    "TRK_2773.JPG",
+    "TRK_2626.JPG",
+    "TRK_2638.JPG",
+    "TRK_2608.JPG",
+    "TRK_2612.JPG",
+    "TRK_2749.JPG",
+    "TRK_2619.JPG",
+    "TRK_2630.JPG",
+    "TRK_2528.JPG",
+    "TRK_2736.JPG",
+    "TRK_2623.JPG",
+    "TRK_2613.JPG",
+    "TRK_2728.JPG",
+    "TRK_2615.JPG",
+    "TRK_2735.JPG",
+    "TRK_2639.JPG",
+    "TRK_2621.JPG",
+    "TRK_2633.JPG"
+];
+
+const gallery = document.getElementById("photoGallery");
+
+if (gallery) {
+    gallery.innerHTML = "";
+
+    galleryPhotos.forEach((filename, index) => {
+        const image = document.createElement("img");
+
+        image.src = `assets/wedding-photos/${filename}`;
+        image.alt = `Wedding memory ${index + 1}`;
+        image.loading = "lazy";
+
+        image.onerror = () => {
+            console.error("Could not load image:", image.src);
+        };
+
+        gallery.appendChild(image);
+    });
+}
 })();
