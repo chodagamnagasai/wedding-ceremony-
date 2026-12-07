@@ -81,20 +81,45 @@ photos.forEach((photo, index) => {
   $("contact-link").textContent = cfg.contact.display;
   $("contact-link").href = `tel:${cfg.contact.whatsapp}`;
 
-  // Countdown to the actual wedding muhurtham: 19 December, 4:00 AM IST.
-  const weddingTarget = new Date(`${cfg.dates.wedding.date}T${cfg.dates.wedding.time}:00${IST_OFFSET}`);
+  // Countdown to the wedding muhurtham (India Standard Time, UTC+05:30).
+  // Build the target explicitly from the editable config and update every second.
+  const countdownIds = ["days", "hours", "minutes", "seconds"];
+  const countdownCaption = $("countdown-caption");
+  const weddingDateValue = cfg?.dates?.wedding?.date || "2026-12-19";
+  const weddingTimeValue = cfg?.dates?.wedding?.time || "04:00";
+  const weddingTarget = new Date(`${weddingDateValue}T${weddingTimeValue}:00+05:30`);
+
   function updateCountdown() {
-    let diff = weddingTarget.getTime() - Date.now();
-    if (diff <= 0) {
-      ["days", "hours", "minutes", "seconds"].forEach((id) => { $(id).textContent = "00"; });
-      $("countdown-caption").textContent = "Today, we celebrate a beautiful beginning. Thank you for being part of it.";
+    if (Number.isNaN(weddingTarget.getTime())) {
+      countdownIds.forEach((id) => { if ($(id)) $(id).textContent = "--"; });
+      if (countdownCaption) countdownCaption.textContent = "Please check the wedding date and time in assets/config.js.";
       return;
     }
-    const values = [Math.floor(diff / 86400000), Math.floor(diff % 86400000 / 3600000), Math.floor(diff % 3600000 / 60000), Math.floor(diff % 60000 / 1000)];
-    ["days", "hours", "minutes", "seconds"].forEach((id, i) => { $(id).textContent = String(values[i]).padStart(2, "0"); });
+
+    const remaining = weddingTarget.getTime() - Date.now();
+    if (remaining <= 0) {
+      countdownIds.forEach((id) => { if ($(id)) $(id).textContent = "00"; });
+      if (countdownCaption) {
+        countdownCaption.textContent = "Today, we celebrate a beautiful beginning. Thank you for being part of it.";
+      }
+      return;
+    }
+
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    [days, hours, minutes, seconds].forEach((value, index) => {
+      const node = $(countdownIds[index]);
+      if (node) node.textContent = String(value).padStart(2, "0");
+    });
+    if (countdownCaption) {
+      countdownCaption.textContent = `Until the wedding muhurtham · ${weddingDateValue} · ${weddingTimeValue} AM (IST)`;
+    }
   }
+
   updateCountdown();
-  setInterval(updateCountdown, 1000);
+  window.setInterval(updateCountdown, 1000);
 
   // Mobile navigation.
   const menuButton = $("menu-button"), navigation = $("navigation");
