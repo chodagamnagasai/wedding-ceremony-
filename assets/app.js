@@ -12,48 +12,6 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => el.classList.remove("show"), 2800);
   };
-const photoGallery = document.getElementById("photoGallery");
-
-// Add your photo filenames here
-const photos = [
-    "TRK_2627.JPG",
-    "TRK_2743.JPG",
-    "TRK_2625.JPG",
-    "TRK_2632.JPG",
-    "TRK_2620.JPG",
-    "TRK_2774.JPG",
-    "TRK_2616.JPG",
-    "TRK_2519.JPG",
-    "TRK_2609.JPG",
-    "TRK_2773.JPG",
-    "TRK_2626.JPG",
-    "TRK_2638.JPG",
-    "TRK_2608.JPG",
-    "TRK_2612.JPG",
-    "TRK_2749.JPG",
-    "TRK_2619.JPG",
-    "TRK_2630.JPG",
-    "TRK_2528.JPG",
-    "TRK_2736.JPG",
-    "TRK_2623.JPG",
-    "TRK_2613.JPG",
-    "TRK_2728.JPG",
-    "TRK_2615.JPG",
-    "TRK_2735.JPG",
-    "TRK_2639.JPG",
-    "TRK_2621.JPG",
-    "TRK_2633.JPG"
-];
-
-photos.forEach((photo, index) => {
-    const img = document.createElement("img");
-
-    img.src = `assets/wedding-photos/${photo}`;
-    img.alt = `Wedding memory ${index + 1}`;
-    img.loading = "lazy";
-
-    photoGallery.appendChild(img);
-});
   // Fill the invitation from the single editable configuration file.
   const textMap = {
     "groom-short": cfg.couple.groomShort,
@@ -81,45 +39,20 @@ photos.forEach((photo, index) => {
   $("contact-link").textContent = cfg.contact.display;
   $("contact-link").href = `tel:${cfg.contact.whatsapp}`;
 
-  // Countdown to the wedding muhurtham (India Standard Time, UTC+05:30).
-  // Build the target explicitly from the editable config and update every second.
-  const countdownIds = ["days", "hours", "minutes", "seconds"];
-  const countdownCaption = $("countdown-caption");
-  const weddingDateValue = cfg?.dates?.wedding?.date || "2026-12-19";
-  const weddingTimeValue = cfg?.dates?.wedding?.time || "04:00";
-  const weddingTarget = new Date(`${weddingDateValue}T${weddingTimeValue}:00+05:30`);
-
+  // Countdown to the actual wedding muhurtham: 19 December, 4:00 AM IST.
+  const weddingTarget = new Date(`${cfg.dates.wedding.date}T${cfg.dates.wedding.time}:00${IST_OFFSET}`);
   function updateCountdown() {
-    if (Number.isNaN(weddingTarget.getTime())) {
-      countdownIds.forEach((id) => { if ($(id)) $(id).textContent = "--"; });
-      if (countdownCaption) countdownCaption.textContent = "Please check the wedding date and time in assets/config.js.";
+    let diff = weddingTarget.getTime() - Date.now();
+    if (diff <= 0) {
+      ["days", "hours", "minutes", "seconds"].forEach((id) => { $(id).textContent = "00"; });
+      $("countdown-caption").textContent = "Today, we celebrate a beautiful beginning. Thank you for being part of it.";
       return;
     }
-
-    const remaining = weddingTarget.getTime() - Date.now();
-    if (remaining <= 0) {
-      countdownIds.forEach((id) => { if ($(id)) $(id).textContent = "00"; });
-      if (countdownCaption) {
-        countdownCaption.textContent = "Today, we celebrate a beautiful beginning. Thank you for being part of it.";
-      }
-      return;
-    }
-
-    const days = Math.floor(remaining / 86400000);
-    const hours = Math.floor((remaining % 86400000) / 3600000);
-    const minutes = Math.floor((remaining % 3600000) / 60000);
-    const seconds = Math.floor((remaining % 60000) / 1000);
-    [days, hours, minutes, seconds].forEach((value, index) => {
-      const node = $(countdownIds[index]);
-      if (node) node.textContent = String(value).padStart(2, "0");
-    });
-    if (countdownCaption) {
-      countdownCaption.textContent = `Until the wedding muhurtham · ${weddingDateValue} · ${weddingTimeValue} AM (IST)`;
-    }
+    const values = [Math.floor(diff / 86400000), Math.floor(diff % 86400000 / 3600000), Math.floor(diff % 3600000 / 60000), Math.floor(diff % 60000 / 1000)];
+    ["days", "hours", "minutes", "seconds"].forEach((id, i) => { $(id).textContent = String(values[i]).padStart(2, "0"); });
   }
-
   updateCountdown();
-  window.setInterval(updateCountdown, 1000);
+  setInterval(updateCountdown, 1000);
 
   // Mobile navigation.
   const menuButton = $("menu-button"), navigation = $("navigation");
@@ -168,16 +101,6 @@ photos.forEach((photo, index) => {
     } catch (error) { if (error.name !== "AbortError") toast("Sharing is unavailable in this browser."); }
   });
 
-  // RSVP opens WhatsApp; no guest information is stored by this static site.
-  $("rsvp-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const name = String(form.get("name") || "").trim();
-    if (!name) return toast("Please enter your name.");
-    const message = `Namaste! I am ${name}. I would like to RSVP for ${cfg.couple.groomShort} & ${cfg.couple.brideShort}'s wedding.\nEvent: ${form.get("event")}\nGuests: ${form.get("guests")}\nMessage: ${form.get("message") || "No additional message"}\nThank you.`;
-    window.open(`https://wa.me/${cfg.contact.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-  });
-
   // Download a correctly timed .ics calendar event in India Standard Time.
   function icsDate(date, time) { return `${date.replaceAll("-", "")}T${time.replace(":", "")}00`; }
   function downloadCalendar(kind) {
@@ -200,20 +123,4 @@ photos.forEach((photo, index) => {
   }
   document.querySelectorAll("[data-calendar]").forEach((button) => button.addEventListener("click", () => downloadCalendar(button.dataset.calendar)));
 
-  // Local image preview and lightbox.
-  const gallery = $("gallery-grid"), upload = $("photo-upload"), lightbox = $("lightbox"), lightboxImage = $("lightbox-image");
-  upload.addEventListener("change", (event) => {
-    const files = [...event.target.files].filter((file) => file.type.startsWith("image/"));
-    files.forEach((file) => {
-      const tile = document.createElement("button"); tile.className = "gallery-photo"; tile.type = "button"; tile.setAttribute("aria-label", `Open ${file.name}`);
-      const image = document.createElement("img"); image.src = URL.createObjectURL(file); image.alt = file.name.replace(/\.[^.]+$/, ""); tile.appendChild(image); gallery.prepend(tile);
-      tile.addEventListener("click", () => { lightboxImage.src = image.src; lightboxImage.alt = image.alt; lightbox.classList.add("open"); document.body.classList.add("no-scroll"); $("lightbox-close").focus(); });
-    });
-    if (files.length) toast(`${files.length} photo(s) added to this preview.`);
-    event.target.value = "";
-  });
-  function closeLightbox() { lightbox.classList.remove("open"); document.body.classList.remove("no-scroll"); }
-  $("lightbox-close").addEventListener("click", closeLightbox);
-  lightbox.addEventListener("click", (event) => { if (event.target === lightbox) closeLightbox(); });
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeLightbox(); });
 })();
