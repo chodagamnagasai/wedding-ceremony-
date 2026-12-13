@@ -173,7 +173,7 @@ setInterval(updateCountdown, 1000);
     nextDinnerDay.setUTCDate(nextDinnerDay.getUTCDate() + 1);
     const end = isDinner ? nextDinnerDay.toISOString().slice(0, 10).replaceAll("-", "") : icsDate(event.date, "06:00");
     const title = isDinner ? `${cfg.couple.groomShort} & ${cfg.couple.brideShort} — Wedding Dinner` : `${cfg.couple.groomShort} & ${cfg.couple.brideShort} — Wedding Muhurtham`;
-    const description = isDinner ? "Wedding dinner celebration on the night of 18 December." : "Wedding muhurtham at 4:00 AM on 19 December.";
+    const description = isDinner ? "Wedding dinner celebration on the night of 18 December." : "Wedding muhurtham at 4:00 AM on Friday, 18 December.";
     const escapeICS = (value) => String(value).replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n");
     const dateFields = isDinner ? [`DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`] : [`DTSTART;TZID=Asia/Kolkata:${start}`, `DTEND;TZID=Asia/Kolkata:${end}`];
     const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ranga Sai and Aruna//Wedding Invitation//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", `UID:${kind}-ranga-sai-aruna-2026@wedding-invitation`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`, ...dateFields, `SUMMARY:${escapeICS(title)}`, `LOCATION:${escapeICS(venue)}`, `DESCRIPTION:${escapeICS(description)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");

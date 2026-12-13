@@ -48,7 +48,7 @@ window.WEDDING_CONFIG = {
       venue: "Ananda Inn Function Hall, Bhimavaram"
     },
     wedding: {
-      date: "2026-12-19",
+      date: "2026-12-18",
       title: "Wedding Muhurtham",
       time: "04:00",
       venue: "Ananda Inn Function Hall, Bhimavaram"
@@ -65,7 +65,7 @@ window.WEDDING_CONFIG = {
   // Main countdown and calendar event settings.
   dates: {
     dinner: { date: "2026-12-18", label: "Wedding Dinner" },
-    wedding: { date: "2026-12-19", time: "04:00", label: "Wedding Muhurtham" }
+    wedding: { date: "2026-12-18", time: "04:00", label: "Wedding Muhurtham" }
   },
 
   venues: {
