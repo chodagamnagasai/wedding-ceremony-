@@ -27,8 +27,10 @@
     "closing-names": `${cfg.couple.groomShort} & ${cfg.couple.brideShort}`
   };
   Object.entries(textMap).forEach(([id, value]) => { const el = $(id); if (el) el.textContent = value; });
-  $("dinner-map").href = cfg.venues.dinnerMap;
-  $("wedding-map").href = cfg.venues.weddingMap;
+  const dinnerMapLink = $("dinner-map");
+  const weddingMapLink = $("wedding-map");
+  if (dinnerMapLink) dinnerMapLink.href = cfg.venues.dinnerMap;
+  if (weddingMapLink) weddingMapLink.href = cfg.venues.weddingMap;
   const weddingDate = new Date(`${cfg.dates.wedding.date}T${cfg.dates.wedding.time}:00${IST_OFFSET}`);
   const monthName = weddingDate.toLocaleDateString("en-IN", { month: "long", timeZone: "Asia/Kolkata" }).toUpperCase();
   const weekdayName = weddingDate.toLocaleDateString("en-IN", { weekday: "long", timeZone: "Asia/Kolkata" }).toUpperCase();
@@ -42,8 +44,10 @@ if (contactLink && cfg.contact) {
     contactLink.textContent = cfg.contact.display;
     contactLink.href = `tel:${cfg.contact.whatsapp}`;
 }
-  // Countdown to the actual wedding muhurtham: 19 December, 4:00 AM IST.
-const countdownTarget = new Date("2026-12-19T04:00:00+05:30").getTime();
+  // Countdown follows the wedding date and time in the editable configuration.
+  const countdownTarget = new Date(
+    `${cfg.dates.wedding.date}T${cfg.dates.wedding.time}:00${IST_OFFSET}`
+  ).getTime();
 
 function updateCountdown() {
     const now = Date.now();
@@ -89,17 +93,39 @@ function updateCountdown() {
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-  // Mobile navigation.
-  const menuButton = $("menu-button"), navigation = $("navigation");
-  menuButton.addEventListener("click", () => {
-    const open = navigation.classList.toggle("open");
+  // Mobile navigation: keep the button state, keyboard controls and menu in sync.
+  const menuButton = $("menu-button");
+  const navigation = $("navigation");
+  const header = document.querySelector(".header");
+  function setMenuOpen(open) {
+    if (!menuButton || !navigation) return;
+    navigation.classList.toggle("open", open);
     menuButton.setAttribute("aria-expanded", String(open));
     menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     menuButton.textContent = open ? "×" : "☰";
-  });
-  navigation.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
-    navigation.classList.remove("open"); menuButton.setAttribute("aria-expanded", "false"); menuButton.textContent = "☰";
-  }));
+  }
+  if (menuButton && navigation) {
+    menuButton.addEventListener("click", () => {
+      setMenuOpen(!navigation.classList.contains("open"));
+    });
+    navigation.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMenuOpen(false));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && navigation.classList.contains("open")) {
+        setMenuOpen(false);
+        menuButton.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (navigation.classList.contains("open") && header && !header.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 650) setMenuOpen(false);
+    }, { passive: true });
+  }
 
   // Smooth entrance effects, reading progress and sticky header state.
   const revealItems = document.querySelectorAll(".section-pad, .event-card, .rsvp-panel, .countdown-content");
@@ -110,7 +136,7 @@ setInterval(updateCountdown, 1000);
     revealItems.forEach((el) => { el.classList.add("reveal"); observer.observe(el); });
   } else revealItems.forEach((el) => el.classList.add("visible"));
 
-  const header = document.querySelector(".header"), progress = $("progress-bar"), backTop = $("back-top");
+  const progress = $("progress-bar"), backTop = $("back-top");
   let ticking = false;
   function onScroll() {
     if (ticking) return;
@@ -158,35 +184,146 @@ setInterval(updateCountdown, 1000);
   }
   document.querySelectorAll("[data-calendar]").forEach((button) => button.addEventListener("click", () => downloadCalendar(button.dataset.calendar)));
 
-  // Wedding photo gallery
-// Wedding photo gallery
-const galleryPhotos = [
-    "TRK_2743.JPG",
-    "TRK_2774.JPG",
-    "TRK_2608.JPG",
-    "TRK_2749.JPG",
-    "TRK_2528.JPG",
-    "TRK_2736.JPG",
-];
+  // Wedding photo gallery: responsive WebP files keep mobile loading light.
+  const galleryPhotos = [
+    "TRK_2743",
+    "TRK_2774",
+    "TRK_2608",
+    "TRK_2749",
+    "TRK_2528",
+    "TRK_2736"
+  ];
 
-const gallery = $("photoGallery");
+  const gallery = $("photoGallery");
+  const lightbox = $("lightbox");
+  const lightboxImage = $("lightbox-image");
+  const lightboxCounter = $("lightbox-counter");
+  const lightboxClose = $("lightbox-close");
+  const lightboxPrev = $("lightbox-prev");
+  const lightboxNext = $("lightbox-next");
+  let activePhotoIndex = 0;
+  let lastFocusedElement = null;
+  let touchStartX = null;
 
-if (gallery) {
+  if (gallery) {
     gallery.innerHTML = "";
+    galleryPhotos.forEach((photoName, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "gallery-item";
+      button.setAttribute("aria-label", `View wedding photo ${index + 1}`);
 
-    galleryPhotos.forEach((filename, index) => {
-        const image = document.createElement("img");
+      const image = document.createElement("img");
+      image.src = `assets/images/gallery/${photoName}-900.webp`;
+      image.srcset = [
+        `assets/images/gallery/${photoName}-900.webp 900w`,
+        `assets/images/gallery/${photoName}-1600.webp 1600w`
+      ].join(", ");
+      image.sizes = "(max-width: 640px) 48vw, (max-width: 900px) 48vw, 31vw";
+      image.alt = `Ranga Sai and Aruna wedding memory ${index + 1}`;
+      image.width = 1600;
+      image.height = 1067;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.dataset.full = `assets/images/gallery/${photoName}-1600.webp`;
 
-        image.src = `assets/wedding-photos/${filename}`;
-        image.alt = `Ranga Sai and Aruna wedding memory ${index + 1}`;
-        image.loading = "lazy";
+      // Fall back to the original camera photo if a WebP file is unavailable.
+      image.addEventListener("error", () => {
+        if (image.dataset.fallback !== "true") {
+          image.dataset.fallback = "true";
+          image.removeAttribute("srcset");
+          image.src = `assets/wedding-photos/${photoName}.JPG`;
+          image.dataset.full = image.src;
+        } else {
+          button.remove();
+        }
+      });
 
-        image.onerror = () => {
-            console.error("Gallery image not found:", image.src);
-            image.remove();
-        };
-
-        gallery.appendChild(image);
+      button.appendChild(image);
+      button.addEventListener("click", () => openPhoto(index));
+      gallery.appendChild(button);
     });
-}
+  }
+
+  function showPhoto(index) {
+    const photoButtons = gallery ? [...gallery.querySelectorAll(".gallery-item")] : [];
+    if (!photoButtons.length || !lightboxImage) return;
+    activePhotoIndex = (index + photoButtons.length) % photoButtons.length;
+    const thumbnail = photoButtons[activePhotoIndex].querySelector("img");
+    lightboxImage.src = thumbnail.dataset.full || thumbnail.currentSrc || thumbnail.src;
+    lightboxImage.alt = thumbnail.alt;
+    if (lightboxCounter) {
+      lightboxCounter.textContent = `${activePhotoIndex + 1} of ${photoButtons.length}`;
+    }
+  }
+
+  function openPhoto(index) {
+    if (!lightbox || !gallery) return;
+    lastFocusedElement = document.activeElement;
+    showPhoto(index);
+    lightbox.classList.add("open");
+    lightbox.setAttribute("aria-hidden", "false");
+    document.body.classList.add("no-scroll");
+    if (lightboxClose) lightboxClose.focus();
+  }
+
+  function closePhoto() {
+    if (!lightbox) return;
+    lightbox.classList.remove("open");
+    lightbox.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("no-scroll");
+    if (lightboxImage) {
+      lightboxImage.removeAttribute("src");
+      lightboxImage.alt = "";
+    }
+    if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+      lastFocusedElement.focus();
+    }
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closePhoto();
+    });
+    if (lightboxClose) lightboxClose.addEventListener("click", closePhoto);
+    if (lightboxPrev) lightboxPrev.addEventListener("click", () => showPhoto(activePhotoIndex - 1));
+    if (lightboxNext) lightboxNext.addEventListener("click", () => showPhoto(activePhotoIndex + 1));
+
+    lightbox.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closePhoto();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        showPhoto(activePhotoIndex - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        showPhoto(activePhotoIndex + 1);
+      } else if (event.key === "Tab") {
+        const controls = [lightboxClose, lightboxPrev, lightboxNext].filter(Boolean);
+        if (!controls.length) return;
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // Swipe left/right to move between photos on touch screens.
+    lightbox.addEventListener("touchstart", (event) => {
+      touchStartX = event.changedTouches[0]?.clientX ?? null;
+    }, { passive: true });
+    lightbox.addEventListener("touchend", (event) => {
+      if (touchStartX === null) return;
+      const delta = event.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(delta) > 45) {
+        showPhoto(activePhotoIndex + (delta < 0 ? 1 : -1));
+      }
+      touchStartX = null;
+    }, { passive: true });
+  }
 })();
